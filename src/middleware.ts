@@ -54,6 +54,26 @@ function unprefixEnglish(url: URL): Response | null {
 }
 
 /**
+ * Projects that changed their slug with their name. The old address may be
+ * indexed or linked, so it moves permanently to the new one, in every
+ * language and for the Markdown twin as well.
+ */
+const MOVED_PROJECTS: Record<string, string> = { backrooms: 'subsidence' };
+
+function movedProject(url: URL): Response | null {
+  const match = /^((?:\/[a-z]{2}(?:-[a-z]{2})?)?\/projects\/)([^/.]+)(\.md)?\/?$/.exec(url.pathname);
+  const slug = match?.[2];
+  if (!match || !slug || !Object.hasOwn(MOVED_PROJECTS, slug)) return null;
+
+  const target = new URL(url);
+  target.pathname = `${match[1]}${MOVED_PROJECTS[slug]}${match[3] ?? ''}`;
+  return new Response(null, {
+    status: 301,
+    headers: { Location: target.toString(), 'Cache-Control': PAGE_CACHE },
+  });
+}
+
+/**
  * A language named in the query was chosen by hand, in the footer switcher.
  *
  * It is remembered and then dropped: the reader lands on the bare address, and
@@ -109,7 +129,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const stored = context.cookies.get(LOCALE_COOKIE)?.value;
     const chosen = isLocale(stored) ? stored : undefined;
     const redirect =
-      unprefixEnglish(url) ?? statedLocale(url) ?? chooseLocale(url, context.request, chosen);
+      unprefixEnglish(url) ?? movedProject(url) ?? statedLocale(url) ?? chooseLocale(url, context.request, chosen);
     if (redirect) return redirect;
   }
 

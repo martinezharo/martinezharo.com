@@ -384,6 +384,18 @@ test('folds the old /en addresses into their unprefixed twins', async ({ request
   }
 });
 
+test('moves a renamed project to its new slug', async ({ request }) => {
+  for (const [from, to] of [
+    ['/projects/backrooms', '/projects/subsidence'],
+    ['/es/projects/backrooms', '/es/projects/subsidence'],
+    ['/projects/backrooms.md', '/projects/subsidence.md'],
+  ]) {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status(), from).toBe(301);
+    expect(new URL(response.headers().location).pathname, from).toBe(to);
+  }
+});
+
 test('names one address per language and points each at the other', async ({ page }) => {
   const alternates = async (path: string) => {
     await page.goto(path);

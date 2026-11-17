@@ -44,7 +44,7 @@ binding cannot send, the form answers `unavailable` and points at the address.
 
 ## Promo funnel
 
-The page is promoted from RANKMAKER and Backrooms. Their links carry
+The page is promoted from RANKMAKER and Subsidence. Their links carry
 `utm_source`, `utm_medium=promo`, `utm_content` (placement), an optional
 `utm_term` (wording) and `promo_lang`. `src/features/promo/client.ts`, run on
 every page load from `BaseLayout.astro`, keeps them for seven days as a

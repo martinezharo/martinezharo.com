@@ -1,6 +1,6 @@
 /**
  * The promo funnel's shared vocabulary: the services page is promoted from
- * the author's other sites (RANKMAKER, Backrooms), and each step a visitor
+ * the author's other sites (RANKMAKER, Subsidence, whose id is still backrooms), and each step a visitor
  * takes after the click is counted once into the `promo_events` dataset the
  * private promo-stats dashboard reads. The page script is `client.ts`, the
  * endpoint `src/pages/api/promo-event.ts`.
@@ -103,7 +103,7 @@ export function parsePromoOrigin(get: (name: string) => unknown): PromoOrigin | 
   return { source, placement, locale, variant, ageSeconds };
 }
 
-const SOURCE_NAMES: Record<PromoSource, string> = { rankmaker: 'RANKMAKER', backrooms: 'Backrooms' };
+const SOURCE_NAMES: Record<PromoSource, string> = { rankmaker: 'RANKMAKER', backrooms: 'Subsidence' };
 
 function ago(seconds: number): string {
   const units: ReadonlyArray<readonly [number, string]> = [
