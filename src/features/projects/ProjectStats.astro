@@ -1,0 +1,60 @@
+---
+import Meter from './Meter.astro';
+import State from './State.astro';
+import { formatProjectRange, getActiveDuration, SCORE_MAX, SCORE_META, type Project } from './model';
+import { getCopy, type Locale } from '../../i18n';
+import './project-stats.css';
+
+// A project's numbers, as part of who the project is. They sit in the rail,
+// between the links and the tools, so they stay in view the whole time the
+// story is being read: the list's own meters drawn longer, with the score
+// written beside them, and the facts the row only had room to abbreviate.
+
+interface Props {
+  project: Project;
+  locale: Locale;
+}
+
+const { project, locale } = Astro.props;
+const copy = getCopy(locale);
+const facts = [
+  { label: copy.detail.stats.type, value: copy.projects.kindLabels[project.kind] },
+  { label: copy.detail.stats.period, value: formatProjectRange(project) },
+  { label: copy.detail.stats.duration, value: copy.detail.stats.formatDuration(getActiveDuration(project)) },
+];
+---
+
+<section class="rail-stats" aria-label={copy.detail.stats.heading}>
+  <ul class="rail-scores">
+    {
+      SCORE_META.map(({ key }) => {
+        const metric = copy.projects.metrics[key];
+        const score = project.scores[key];
+        return (
+          <li data-metric={key} title={metric.hint}>
+            <span class="rail-score-label">{metric.label}</span>
+            <Meter label={metric.label} score={score} locale={locale} />
+            <span class="rail-score-value" aria-hidden="true">
+              {score === null ? '—' : <>{score}<span>/{SCORE_MAX}</span></>}
+            </span>
+          </li>
+        );
+      })
+    }
+  </ul>
+
+  <dl class="rail-facts">
+    {
+      facts.map((fact) => (
+        <div>
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))
+    }
+    <div>
+      <dt>{copy.detail.stats.status}</dt>
+      <dd><State active={project.active} locale={locale} /></dd>
+    </div>
+  </dl>
+</section>

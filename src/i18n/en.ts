@@ -302,5 +302,19 @@ export const en: LocaleCopy = {
     storyNone: 'Nothing written about this one yet.',
     nextLabel: 'Next project',
     nextEyebrow: 'Next',
+    railScroll: 'Project details scroll',
+    stats: {
+      heading: 'By the numbers',
+      type: 'Type',
+      period: 'Years',
+      duration: 'Time active',
+      status: 'Status',
+      formatDuration: ({ years, months, days }) => {
+        const unit = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+        if (years === 0 && months === 0) return unit(days, 'day');
+        if (years === 0) return unit(months, 'month');
+        return months === 0 ? unit(years, 'year') : `${unit(years, 'year')}, ${unit(months, 'month')}`;
+      },
+    },
   },
 };

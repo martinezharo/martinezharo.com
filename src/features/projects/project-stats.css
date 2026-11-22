@@ -1,0 +1,80 @@
+@import './meter.css';
+@import './state.css';
+
+/* On the rail's hairlines, like the links above it: a block of the column
+   rather than a card dropped into it. */
+.rail-stats {
+  margin-bottom: 30px;
+}
+
+.rail-scores {
+  display: grid;
+  gap: 11px;
+  margin: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+/* Label, scale, figure. The label column is sized for the longest metric in
+   any language, so the four scales start on the same line. */
+.rail-scores li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 12px;
+}
+
+.rail-score-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* The list's meter, stretched to the column. */
+.rail-scores .meter i {
+  flex: 1;
+  height: 3px;
+}
+
+.rail-scores .meter.is-void {
+  width: auto;
+  height: 3px;
+}
+
+.rail-score-value {
+  color: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 560;
+  text-align: right;
+}
+
+.rail-score-value span {
+  color: var(--faint);
+  font-weight: 400;
+}
+
+.rail-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
+  margin: 18px 0 0;
+}
+
+.rail-facts dt {
+  margin-bottom: 3px;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.rail-facts dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 520;
+  letter-spacing: -0.01em;
+}
+
+.rail-facts .state {
+  font-size: 13px;
+}

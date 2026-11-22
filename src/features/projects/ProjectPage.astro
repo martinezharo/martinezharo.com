@@ -9,6 +9,7 @@ import { projectLinks } from './links';
 import { readStory } from './story';
 import StoryText from './StoryText.astro';
 import NextProject from './NextProject.astro';
+import ProjectStats from './ProjectStats.astro';
 import '../../styles/rail-page.css';
 import './project-page.css';
 
@@ -42,7 +43,7 @@ const story = readStory(project.history, projects, project.slug);
     returning to the list you came from is not the same offer as the list. */}
 <MobileHeader locale={locale} />
 
-<aside class="project-rail">
+<aside class="project-rail" id="project-rail">
   <a class="back" href={localizedPath(locale, '/')}><span class="back-mark" aria-hidden="true">←</span>{copy.detail.back}</a>
 
   {/* The identity, the links and the tools are one block rather than three.
@@ -72,12 +73,31 @@ const story = readStory(project.history, projects, project.slug);
       }
     </nav>
 
+    <ProjectStats project={project} locale={locale} />
+
     <p class="rail-stack">
       <span class="for-screen-readers">{copy.common.builtWith}</span>
       {project.stack.map((tool) => <span class="tool">{tool}</span>)}
     </p>
   </div>
 </aside>
+
+{/* The rail scrolls on its own when it is taller than the screen. Its bar is
+    the page's, smaller and in grey: two violet bars side by side would leave
+    nothing to tell the page from one of its columns. */}
+<div
+  class="rail-scrollbar"
+  role="scrollbar"
+  aria-label={copy.detail.railScroll}
+  aria-controls="project-rail"
+  aria-orientation="vertical"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-valuenow="0"
+  tabindex="0"
+  hidden
+><span></span></div>
+<noscript><style>.project-rail { scrollbar-width: thin; }</style></noscript>
 
 <main>
   <article class="story" id="story">
@@ -123,3 +143,12 @@ const story = readStory(project.history, projects, project.slug);
 </main>
 
 <GitHubBadge locale={locale} />
+
+<script>
+  import { mountScrollbar } from '../../components/shell/scrollbar';
+
+  document.addEventListener('astro:page-load', () => {
+    const track = document.querySelector<HTMLElement>('.rail-scrollbar');
+    if (track) mountScrollbar(track, document.getElementById('project-rail'));
+  });
+</script>

@@ -308,5 +308,20 @@ export const es: LocaleCopy = {
     storyNone: 'Todavía no hay nada escrito sobre este proyecto.',
     nextLabel: 'Siguiente proyecto',
     nextEyebrow: 'Siguiente',
+    railScroll: 'Desplazamiento de la ficha',
+    stats: {
+      heading: 'En cifras',
+      type: 'Tipo',
+      period: 'Años',
+      duration: 'Tiempo activo',
+      status: 'Estado',
+      formatDuration: ({ years, months, days }) => {
+        const unit = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+        if (years === 0 && months === 0) return unit(days, 'día', 'días');
+        if (years === 0) return unit(months, 'mes', 'meses');
+        const y = unit(years, 'año', 'años');
+        return months === 0 ? y : `${y} y ${unit(months, 'mes', 'meses')}`;
+      },
+    },
   },
 };

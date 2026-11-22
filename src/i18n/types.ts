@@ -1,4 +1,5 @@
 import type {
+  ActiveDuration,
   ProjectKind,
   ProjectStatus,
   ScoreKey,
@@ -196,5 +197,14 @@ export interface LocaleCopy {
     storyNone: string;
     nextLabel: string;
     nextEyebrow: string;
+    railScroll: string;
+    stats: {
+      heading: string;
+      type: string;
+      period: string;
+      duration: string;
+      status: string;
+      formatDuration(duration: ActiveDuration): string;
+    };
   };
 }

@@ -556,3 +556,57 @@ test('falls back to the list\'s own order when your filter leaves the project ou
   await expect(page.locator('.next')).toBeVisible();
   await expect(page.locator('.next-name')).toHaveText(order[index + 1].name);
 });
+
+// The rail carries the numbers the list row abbreviates: each score written
+// out beside its meter, and the facts the row only had room for in part.
+test("shows a project's numbers in its rail", async ({ page }) => {
+  await page.goto('/projects/rankmaker');
+
+  const stats = page.getByRole('region', { name: 'By the numbers' });
+  await expect(stats.locator('[data-metric="design"]')).toContainText('4/5');
+  await expect(stats.getByRole('img', { name: 'Design: 4 out of 5' })).toBeVisible();
+  await expect(stats.locator('dl')).toContainText('App');
+  await expect(stats.locator('dl')).toContainText('2023–2024');
+  // January to January is a year on the calendar, not eleven months of days.
+  await expect(stats.locator('dl')).toContainText('1 year');
+  await expect(stats.locator('dl')).toContainText('Archived');
+
+  // A metric the project is not on reads as such rather than as a zero.
+  await page.goto('/projects/kenobismo');
+  await expect(page.locator('[data-metric="design"]')).toContainText('—');
+  await expect(page.getByRole('img', { name: 'Design: does not apply' })).toBeVisible();
+
+  await page.goto('/es/projects/rankmaker');
+  await expect(page.getByRole('region', { name: 'En cifras' }).locator('dl')).toContainText('1 año');
+});
+
+// A rail taller than the screen scrolls on its own, under a bar a step quieter
+// than the page's. The native bar is hidden by the stylesheet rather than by
+// the script, so it never shows while the page loads.
+test('gives a tall rail its own quiet scrollbar', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 560 });
+  await page.goto('/projects/fewya');
+
+  const rail = page.locator('#project-rail');
+  const track = page.getByRole('scrollbar', { name: 'Project details scroll' });
+  const thumb = track.locator('span');
+
+  expect(await rail.evaluate((el) => getComputedStyle(el).scrollbarWidth)).toBe('none');
+  await expect(track).toBeVisible();
+
+  const [railThumb, pageThumb] = await Promise.all([
+    thumb.boundingBox(),
+    page.locator('.page-scrollbar span').boundingBox(),
+  ]);
+  expect(railThumb!.width).toBeLessThan(pageThumb!.width);
+  expect(railThumb!.height).toBeLessThan(pageThumb!.height);
+
+  const before = railThumb!.y;
+  await rail.hover();
+  await page.mouse.wheel(0, 400);
+  await expect.poll(async () => (await thumb.boundingBox())!.y).toBeGreaterThan(before);
+
+  // Nothing to scroll, nothing drawn.
+  await page.setViewportSize({ width: 1440, height: 1400 });
+  await expect(track).toBeHidden();
+});

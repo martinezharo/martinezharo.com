@@ -63,12 +63,16 @@
   display: none;
 }
 
+/* The native bar is hidden from the first paint rather than once the script
+   has run: waiting for the script showed the native bar for a moment on every
+   load, and moved the page sideways when it went. A page with JavaScript off
+   gets it back from the <noscript> in PageScrollbar.astro. */
 @media (pointer: fine) and (forced-colors: none) {
-  html[data-page-scrollbar] {
+  html {
     scrollbar-width: none;
   }
 
-  html[data-page-scrollbar]::-webkit-scrollbar {
+  html::-webkit-scrollbar {
     display: none;
   }
 

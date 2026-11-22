@@ -143,6 +143,39 @@ export function getProjectSpan(
   return Math.max(1, Math.round((end - start) / DAY));
 }
 
+export interface ActiveDuration {
+  years: number;
+  months: number;
+  days: number;
+}
+
+/**
+ * How long a project has run, in the largest units that still say something:
+ * days for a weekend build, months for a season, years and months beyond that.
+ *
+ * Months are counted on the calendar rather than as a share of the days, so
+ * January to January is a year and not the eleven-and-a-bit months 365 days
+ * come to at an average month's length. Under a month it falls back to the
+ * same span in days the list sorts by. A project still running is measured up
+ * to `through`, which is today.
+ */
+export function getActiveDuration(
+  project: Pick<Project, 'started' | 'ended'>,
+  through: number = Date.now(),
+): ActiveDuration {
+  const start = new Date(project.started);
+  const end = project.ended === null ? new Date(through) : new Date(project.ended);
+  const days = getProjectSpan(project, through);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return { years: 0, months: 0, days };
+
+  const months =
+    (end.getUTCFullYear() - start.getUTCFullYear()) * 12 +
+    (end.getUTCMonth() - start.getUTCMonth()) -
+    (end.getUTCDate() < start.getUTCDate() ? 1 : 0);
+  if (months <= 0) return { years: 0, months: 0, days };
+  return { years: Math.floor(months / 12), months: months % 12, days: 0 };
+}
+
 export function formatProjectRange(project: Project): string {
   if (!project.end) return `${project.start} —`;
   return project.end === project.start ? `${project.start}` : `${project.start}–${project.end}`;

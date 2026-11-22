@@ -20,6 +20,63 @@
   background: var(--panel);
 }
 
+/* The rail's own scrollbar, when it is taller than the screen. The native bar
+   took the page's accent and its full width, which made it the loudest thing on
+   the page and louder than the page's own. It is swapped for the page's short
+   thumb, one step down: narrower, shorter and grey, riding the rail's hairline.
+   As on the page, the native bar is hidden from the first paint, and only where
+   there is a pointer to drag the custom one with. */
+.rail-scrollbar {
+  display: none;
+}
+
+@media (--roomy) and (pointer: fine) and (forced-colors: none) {
+  .project-rail {
+    scrollbar-width: none;
+  }
+
+  .project-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rail-scrollbar {
+    display: block;
+    position: fixed;
+    z-index: 10;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--sidebar-w) - 10px);
+    width: 9px;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .rail-scrollbar span {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 2px;
+    height: 32px;
+    border-radius: 999px;
+    background: var(--faint);
+    transition: background 0.2s;
+  }
+
+  .rail-scrollbar:hover span,
+  .rail-scrollbar:active span {
+    background: var(--muted);
+  }
+
+  .rail-scrollbar:focus-visible {
+    outline: none;
+  }
+
+  .rail-scrollbar:focus-visible span {
+    outline: 1px solid var(--text);
+    outline-offset: 2px;
+  }
+}
+
 /* Back to the list, at the size of the navigation it replaces. The arrow leans
    the way it is about to take you. */
 .back {
@@ -379,7 +436,8 @@ ol.story-list li::before {
   .rail-link::before,
   .rail-link-mark,
   .rail-link-label,
-  .rail-link-arrow {
+  .rail-link-arrow,
+  .rail-scrollbar span {
     transition: none;
   }
 }
