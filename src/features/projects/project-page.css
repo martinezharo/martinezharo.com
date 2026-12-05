@@ -326,6 +326,16 @@ ol.story-list li::before {
   font-variant-numeric: tabular-nums;
 }
 
+/* Where the story breaks into parts, written as a line of dashes. A short
+   hairline rather than one across the measure: it marks a pause, not a new
+   section, and keeps the lead paragraph's space on either side. */
+.story-rule {
+  width: 48px;
+  margin: 36px 0;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+}
+
 /* A project named inside the story. The name is already written in the
    sentence, so the link is the sentence's own word raised out of the muted
    prose to full strength and underlined on a hairline, rather than a coloured

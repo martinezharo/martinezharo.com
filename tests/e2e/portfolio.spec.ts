@@ -343,6 +343,15 @@ test('draws the emphasis a story was written with, and leaves stray asterisks al
   await expect(story).toContainText('A synthetic story with italic, bold, ICaruS and 2 * 3 left alone.');
 });
 
+test('draws a line of dashes as a break between the parts of a story', async ({ page }) => {
+  await page.goto('/projects/rankmaker');
+
+  const story = page.locator('.story');
+  await expect(story.locator('hr.story-rule')).toHaveCount(1);
+  await expect(story).not.toContainText('---');
+  await expect(story.locator('p').last()).toHaveText('After the break.');
+});
+
 test('falls back to English for a project with no German text', async ({ page }) => {
   // The fixture row has an English and a Spanish description and no German one.
   await page.goto('/de/projects/kenobismo');

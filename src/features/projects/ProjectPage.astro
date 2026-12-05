@@ -106,6 +106,8 @@ const story = readStory(project.history, projects, project.slug);
     {
       story.length > 0 ? (
         story.map((block, index) => {
+          if (block.kind === 'rule') return <hr class="story-rule" />;
+
           if (block.kind === 'list') {
             /* The list keeps the shape it was written in: a story that counted
                its points off in numbers gets an ordered list, so the marks the

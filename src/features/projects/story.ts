@@ -41,7 +41,8 @@ export interface StorySegment {
  */
 export type StoryBlock =
   | { kind: 'paragraph'; segments: StorySegment[] }
-  | { kind: 'list'; ordered: boolean; items: StorySegment[][] };
+  | { kind: 'list'; ordered: boolean; items: StorySegment[][] }
+  | { kind: 'rule' };
 
 /** A name the story can be pointing at, and the page it belongs to. */
 interface Mention {
@@ -141,6 +142,13 @@ function cutEmphasis(text: string): StorySegment[] {
 const ITEM_MARK = /^\s*(?:[-*•]|\d{1,3}[.)])\s+/;
 const NUMBERED_MARK = /^\s*\d/;
 
+/**
+ * A line of nothing but three or more dashes, asterisks or underscores, which
+ * is how a writer breaks a story into parts. It is checked before a list item,
+ * so `* * *` is a break rather than an item that says `* *`.
+ */
+const RULE = /^\s*([-*_])(?:\s*\1){2,}\s*$/;
+
 /** The lines of a block, with the blank ones a stray keystroke left behind. */
 function lines(block: string): string[] {
   return block.split('\n').filter((line) => line.trim() !== '');
@@ -148,7 +156,8 @@ function lines(block: string): string[] {
 
 /**
  * A block of the story, as the parts the page draws. One block is usually one
- * paragraph; a block whose lines are marked off is a list, and a block that
+ * paragraph; a line of dashes is a break between parts, wherever it stands; a
+ * block whose lines are marked off is a list, and a block that
  * introduces its list on the first line — written without the blank line
  * between — is both, in the order it was written.
  *
@@ -170,7 +179,20 @@ function readBlock(block: string, cut: (text: string) => StorySegment[]): StoryB
     prose.length = 0;
   };
 
+  const flushItems = () => {
+    if (items.length === 0) return;
+    blocks.push({ kind: 'list', ordered, items: items.map(cut) });
+    items.length = 0;
+  };
+
   for (const line of lines(block)) {
+    if (RULE.test(line)) {
+      flushProse();
+      flushItems();
+      blocks.push({ kind: 'rule' });
+      continue;
+    }
+
     const mark = ITEM_MARK.exec(line);
 
     if (mark) {
@@ -185,7 +207,7 @@ function readBlock(block: string, cut: (text: string) => StorySegment[]): StoryB
   }
 
   flushProse();
-  if (items.length > 0) blocks.push({ kind: 'list', ordered, items: items.map(cut) });
+  flushItems();
   return blocks;
 }
 
